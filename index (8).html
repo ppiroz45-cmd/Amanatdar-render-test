@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمایش اتصال پایگاه تازه امانتدار</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;background:#f3f7f5;margin:0;padding:20px;color:#18352d}
+main{max-width:520px;margin:30px auto;background:white;border-radius:16px;padding:22px;box-shadow:0 4px 18px #0001}
+h2{font-size:21px;margin-top:0}p{line-height:1.9}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:13px;border-radius:10px;margin-top:12px}
+input{border:1px solid #b9c9c2}button{border:0;background:#167b58;color:white;font-weight:bold}
+#status{white-space:pre-wrap;background:#f1f5f3;padding:12px;border-radius:10px;margin-top:16px;line-height:1.8}
+small{color:#60766c}
+</style></head>
+<body><main>
+<h2>آزمایش اتصال پایگاه تازه امانتدار</h2>
+<p>یک پیام ساده به پایگاه آزمایشی ارسال می‌شود. در صورت موفقیت، پیام در برگهٔ <b>Test</b> ثبت خواهد شد.</p>
+<input id="message" value="آزمایش اتصال امانتدار" aria-label="پیام آزمایشی">
+<button id="send" type="button">ثبت پیام آزمایشی</button>
+<div id="status">آمادهٔ آزمایش</div>
+<p><small>این صفحه فقط به پایگاه آزمایشی تازه متصل است.</small></p>
+</main><script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyoyaeZans_Bh_Z9jPqWKbRBmSjZ7eh7NZOtjfpX3pFdkIsSnmiiKRl_bNXzZazMLdCIg/exec";
+const button = document.getElementById('send');
+const statusBox = document.getElementById('status');
+button.addEventListener('click', async () => {
+  const message = document.getElementById('message').value.trim();
+  if (!message) { statusBox.textContent = 'لطفاً متن پیام را وارد کنید.'; return; }
+  button.disabled = true; button.textContent = 'در حال ارسال...';
+  statusBox.textContent = 'درخواست در حال ارسال است؛ لطفاً صفحه را نبندید.';
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({message})
+    });
+    const result = await response.json();
+    if (!response.ok || !result || result.ok !== true)
+      throw new Error(result && result.error ? result.error : 'پاسخ سرویس موفق نبود.');
+    statusBox.textContent = 'ثبت موفق بود.\n' + (result.message || 'پیام در پایگاه ثبت شد.');
+  } catch (error) {
+    statusBox.textContent = 'ثبت از این صفحه تأیید نشد.\n' +
+      String(error && error.message ? error.message : error) +
+      '\nاین خطا به‌تنهایی ثابت نمی‌کند که پیام به سرور نرسیده است؛ باید برگه Test را نیز بررسی کنیم.';
+  } finally { button.disabled = false; button.textContent = 'ثبت پیام آزمایشی'; }
+});
+</script></body></html>
